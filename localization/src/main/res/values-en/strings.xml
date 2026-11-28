@@ -6,8 +6,17 @@
     <string name="action_add">Add</string>
     <string name="action_add_event">+ Add event</string>
 
+    <string name="nav_today">Today</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_goals">Goals</string>
+    <string name="nav_trackers">Trackers</string>
+    <string name="nav_sections">Sections</string>
+
+    <string name="placeholder_coming_soon">Section coming soon</string>
+
     <string name="home_greeting">Good afternoon!</string>
     <string name="home_subtitle">Let\'s make today productive</string>
+    <string name="home_this_week">This week</string>
     <string name="home_priorities">My priorities</string>
     <string name="home_no_tasks">No tasks yet</string>
 
@@ -40,7 +49,7 @@
     <string name="home_thought_of_the_day">Thought of the Day</string>
     <string name="home_thought_of_the_day_subtitle">A place for your ideas and notes</string>
     <string name="home_note_title">✎ My Note</string>
-    <string name="home_note_placeholder">Write down your thoughts...</string>
+    <string name="home_note_placeholder">Write down your thoughts…</string>
 
     <string name="home_quick_add">Quick Add</string>
     <string name="home_quick_add_subtitle">Add important things in one click</string>
@@ -60,4 +69,47 @@
     <string name="task_delete_title">Delete task?</string>
     <string name="task_delete_message">The task “%1$s” will be permanently deleted.</string>
     <string name="task_delete_cancel">Keep</string>
+
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_prev_period">Previous period</string>
+    <string name="calendar_next_period">Next period</string>
+    <string name="calendar_mode_month">Month</string>
+    <string name="calendar_mode_week">Week</string>
+    <string name="calendar_mode_day">Day</string>
+
+    <string name="calendar_weekday_mon">Mon</string>
+    <string name="calendar_weekday_tue">Tue</string>
+    <string name="calendar_weekday_wed">Wed</string>
+    <string name="calendar_weekday_thu">Thu</string>
+    <string name="calendar_weekday_fri">Fri</string>
+    <string name="calendar_weekday_sat">Sat</string>
+    <string name="calendar_weekday_sun">Sun</string>
+
+    <string name="calendar_all_day">All day</string>
+    <string name="calendar_started_earlier">Started earlier</string>
+    <string name="calendar_time_range">%1$s — %2$s</string>
+
+    <string name="calendar_events_title">Events</string>
+    <string name="calendar_no_events_title">No events yet</string>
+    <string name="calendar_no_events_desc">Add an event to plan this day.</string>
+
+    <string name="calendar_dialog_edit_title">Edit event</string>
+    <string name="calendar_dialog_new_title">New event</string>
+    <string name="calendar_dialog_edit_desc">Change information about the scheduled event.</string>
+    <string name="calendar_dialog_new_desc">Fill in information about the new event.</string>
+
+    <string name="calendar_field_title">Event title</string>
+    <string name="calendar_field_title_placeholder">For example, meeting or workout</string>
+    <string name="calendar_field_date">Event date</string>
+    <string name="calendar_field_all_day">All-day event</string>
+    <string name="calendar_field_start_time">Start time</string>
+    <string name="calendar_field_end_time">End time</string>
+    <string name="calendar_field_location">Location</string>
+    <string name="calendar_field_location_placeholder">Where will the event take place?</string>
+    <string name="calendar_field_description">Description</string>
+    <string name="calendar_field_description_placeholder">Additional information…</string>
+
+    <string name="calendar_time_placeholder_start">09:00</string>
+    <string name="calendar_time_placeholder_end">10:00</string>
 </resources>
