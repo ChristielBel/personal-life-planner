@@ -6,8 +6,17 @@
     <string name="action_add">Добавить</string>
     <string name="action_add_event">+ Добавить событие</string>
 
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_plan">План</string>
+    <string name="nav_goals">Цели</string>
+    <string name="nav_trackers">Трекеры</string>
+    <string name="nav_sections">Разделы</string>
+
+    <string name="placeholder_coming_soon">Раздел скоро появится</string>
+
     <string name="home_greeting">Добрый день!</string>
     <string name="home_subtitle">Давай сделаем этот день продуктивным</string>
+    <string name="home_this_week">Эта неделя</string>
     <string name="home_priorities">Мои приоритеты</string>
     <string name="home_no_tasks">Пока нет задач</string>
 
@@ -40,7 +49,7 @@
     <string name="home_thought_of_the_day">Мысль дня</string>
     <string name="home_thought_of_the_day_subtitle">Место для твоих идей и записей</string>
     <string name="home_note_title">✎ Моя заметка</string>
-    <string name="home_note_placeholder">Запиши свою мысль...</string>
+    <string name="home_note_placeholder">Запиши свою мысль…</string>
 
     <string name="home_quick_add">Быстрое добавление</string>
     <string name="home_quick_add_subtitle">Записывай важное в один клик</string>
@@ -60,4 +69,53 @@
     <string name="task_delete_title">Удалить задачу?</string>
     <string name="task_delete_message">Задача «%1$s» будет удалена без возможности восстановления.</string>
     <string name="task_delete_cancel">Оставить</string>
+
+    <string name="calendar_title">Календарь</string>
+    <string name="calendar_today">Сегодня</string>
+    <string name="calendar_prev_period">Предыдущий период</string>
+    <string name="calendar_next_period">Следующий период</string>
+    <string name="calendar_mode_month">Месяц</string>
+    <string name="calendar_mode_week">Неделя</string>
+    <string name="calendar_mode_day">День</string>
+
+    <string name="calendar_weekday_mon">Пн</string>
+    <string name="calendar_weekday_tue">Вт</string>
+    <string name="calendar_weekday_wed">Ср</string>
+    <string name="calendar_weekday_thu">Чт</string>
+    <string name="calendar_weekday_fri">Пт</string>
+    <string name="calendar_weekday_sat">Сб</string>
+    <string name="calendar_weekday_sun">Вс</string>
+
+    <string name="calendar_all_day">Весь день</string>
+    <string name="calendar_started_earlier">Началось ранее</string>
+    <string name="calendar_time_range">%1$s — %2$s</string>
+
+    <string name="calendar_events_title">События</string>
+    <string name="calendar_no_events_title">Пока нет событий</string>
+    <string name="calendar_no_events_desc">Добавь событие, чтобы запланировать этот день.</string>
+
+    <string name="calendar_dialog_edit_title">Редактирование события</string>
+    <string name="calendar_dialog_new_title">Новое событие</string>
+    <string name="calendar_dialog_edit_desc">Измени информацию о запланированном событии.</string>
+    <string name="calendar_dialog_new_desc">Заполни информацию о новом событии.</string>
+
+    <string name="calendar_field_title">Название события</string>
+    <string name="calendar_field_title_placeholder">Например, встреча или тренировка</string>
+    <string name="calendar_field_date">Дата события</string>
+    <string name="calendar_field_all_day">Событие на весь день</string>
+    <string name="calendar_field_start_time">Время начала</string>
+    <string name="calendar_field_end_time">Время окончания</string>
+    <string name="calendar_field_location">Место</string>
+    <string name="calendar_field_location_placeholder">Где состоится событие?</string>
+    <string name="calendar_field_description">Описание</string>
+    <string name="calendar_field_description_placeholder">Дополнительная информация…</string>
+
+    <string name="calendar_time_placeholder_start">09:00</string>
+    <string name="calendar_time_placeholder_end">10:00</string>
+
+    <string name="calendar_delete_event_title">Удалить событие?</string>
+    <string name="calendar_delete_event_desc">Это действие нельзя отменить.</string>
+    <string name="calendar_delete_event_button">Удалить событие</string>
+
+    <string name="calendar_time_range_compact">%1$s–%2$s</string>
 </resources>

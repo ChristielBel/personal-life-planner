@@ -33,4 +33,5 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.material.icons.extended)
     implementation(projects.localization)
+    implementation(libs.protolite.well.known.types)
 }

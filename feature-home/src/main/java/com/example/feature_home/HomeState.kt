@@ -11,13 +11,19 @@ data class HomeState(
     val activeGoal: HomeGoal? = null,
     val monthlyBudget: Double? = null,
     val dailyNote: String = "",
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val isTaskDialogVisible: Boolean = false,
+    val editingTaskId: Long? = null,
+    val taskTitle: String = "",
+    val taskDate: String = LocalDate.now().toString(),
+    val taskToDelete: HomeTask? = null
 )
 
 data class HomeTask(
-    val id: Int,
+    val id: Long,
     val title: String,
-    val isCompleted: Boolean
+    val isCompleted: Boolean,
+    val date: String = LocalDate.now().toString()
 )
 
 data class HomeCalendarEvent(

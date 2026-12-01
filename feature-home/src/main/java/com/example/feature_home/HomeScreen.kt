@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -29,28 +27,30 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.core_design.ui.components.PlannerActionTile
-import com.example.core_design.ui.components.PlannerCard
-import com.example.core_design.ui.components.PlannerProgressBar
-import com.example.core_design.ui.components.SectionHeader
-import com.example.core_design.ui.theme.LightSage
-import com.example.core_design.ui.theme.PersonallifeplannerTheme
-import com.example.core_design.ui.theme.SoftOrange
-import com.example.core_design.ui.theme.SoftPink
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.example.core_design.ui.components.cards.PlannerCard
+import com.example.core_design.ui.components.common.PlannerActionTile
+import com.example.core_design.ui.components.common.PlannerSectionHeader
+import com.example.core_design.ui.components.dialogs.PlannerConfirmDialog
+import com.example.core_design.ui.components.dialogs.PlannerDialog
+import com.example.core_design.ui.components.indicators.PlannerProgressBar
+import com.example.core_design.ui.components.lists.PlannerScheduleItem
+import com.example.core_design.ui.components.lists.PlannerTaskItem
+import com.example.core_design.ui.icons.PlannerIcons
+import com.example.core_design.ui.locale.LocalAppLocale
+import com.example.core_design.ui.theme.PersonalLifePlannerTheme
 import com.example.core_design.ui.theme.Spacing
+import com.example.localization.Strings
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.time.format.TextStyle as DateTextStyle
-
-private val russianLocale = Locale.forLanguageTag("ru")
 
 // ---------------------------------------------------------
 // HOME SCREEN
@@ -59,41 +59,34 @@ private val russianLocale = Locale.forLanguageTag("ru")
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val locale = LocalAppLocale.current
 
     HomeContent(
         state = state,
         onEvent = viewModel::onEvent,
+        locale = locale,
         modifier = modifier
     )
 }
-
-// ---------------------------------------------------------
-// HOME CONTENT
-// ---------------------------------------------------------
 
 @Composable
 private fun HomeContent(
     state: HomeState,
     onEvent: (HomeEvent) -> Unit,
+    locale: Locale,
     modifier: Modifier = Modifier
 ) {
     val completedTasks = state.tasks.count { it.isCompleted }
     val completedHabits = state.habits.count { it.isCompleted }
 
-    val taskProgress = if (state.tasks.isEmpty()) {
-        0f
-    } else {
-        completedTasks.toFloat() / state.tasks.size
-    }
+    val taskProgress = if (state.tasks.isEmpty()) 0f
+    else completedTasks.toFloat() / state.tasks.size
 
-    val habitProgress = if (state.habits.isEmpty()) {
-        0f
-    } else {
-        completedHabits.toFloat() / state.habits.size
-    }
+    val habitProgress = if (state.habits.isEmpty()) 0f
+    else completedHabits.toFloat() / state.habits.size
 
     Column(
         modifier = modifier
@@ -106,27 +99,21 @@ private fun HomeContent(
             ),
         verticalArrangement = Arrangement.spacedBy(Spacing.xl)
     ) {
-        // 1. Шапка
-
         HeaderSection(
             today = state.date,
-            greeting = state.greeting
+            greeting = stringResource(Strings.Home.GREETING),
+            locale = locale
         )
 
-        // 2. Календарь недели
+        WeeklyCalendar(today = state.date, locale = locale)
 
-        WeeklyCalendar(
-            today = state.date
-        )
-
-        // 3. Главные приоритеты
-
+        // Главные приоритеты
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Главное сегодня",
-                subtitle = "Три важных дела на сегодняшний день"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.MAIN_TODAY),
+                subtitle = stringResource(Strings.Home.MAIN_TODAY_SUBTITLE)
             )
 
             PlannerCard {
@@ -135,12 +122,16 @@ private fun HomeContent(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Мои приоритеты",
+                        text = stringResource(Strings.Home.PRIORITIES),
                         style = MaterialTheme.typography.titleMedium
                     )
 
                     Text(
-                        text = "$completedTasks/${state.tasks.size}",
+                        text = stringResource(
+                            Strings.Home.TASKS_PROGRESS,
+                            completedTasks,
+                            state.tasks.size
+                        ),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
@@ -150,38 +141,48 @@ private fun HomeContent(
 
                 if (state.tasks.isEmpty()) {
                     Text(
-                        text = "Пока нет задач",
+                        text = stringResource(Strings.Home.NO_TASKS),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 state.tasks.forEach { task ->
-                    TaskItem(
+                    PlannerTaskItem(
                         title = task.title,
                         checked = task.isCompleted,
                         onCheckedChange = {
                             onEvent(HomeEvent.ToggleTask(task.id))
+                        },
+                        onEdit = {
+                            onEvent(HomeEvent.EditTask(task.id))
+                        },
+                        onDelete = {
+                            onEvent(HomeEvent.RequestDeleteTask(task.id))
+                        },
+                        completedLabel = if (task.isCompleted) {
+                            stringResource(Strings.Home.TASK_COMPLETED)
+                        } else {
+                            null
                         }
                     )
                 }
             }
         }
 
-        // 4. Расписание
-
+        // Расписание
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Расписание",
-                subtitle = "Твои планы и события на сегодня"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.SCHEDULE),
+                subtitle = stringResource(Strings.Home.SCHEDULE_SUBTITLE)
             )
 
             PlannerCard {
                 if (state.events.isEmpty()) {
                     Text(
-                        text = "На сегодня событий нет",
+                        text = stringResource(Strings.Home.NO_EVENTS),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -194,14 +195,14 @@ private fun HomeContent(
                         )
                     }
 
-                    ScheduleItem(
+                    PlannerScheduleItem(
                         time = event.time,
                         title = event.title,
                         subtitle = event.description,
                         accent = if (index % 2 == 0) {
-                            LightSage
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
-                            SoftOrange
+                            MaterialTheme.colorScheme.tertiaryContainer
                         }
                     )
                 }
@@ -211,25 +212,27 @@ private fun HomeContent(
                         onEvent(HomeEvent.AddEvent)
                     }
                 ) {
-                    Text("+ Добавить событие")
+                    Text(
+                        stringResource(Strings.Common.ADD_EVENT)
+                    )
                 }
             }
         }
 
-        // 5. Привычки
-
+        // Привычки
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Мои привычки",
-                subtitle = "Маленькие шаги каждый день"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.HABITS),
+                subtitle = stringResource(Strings.Home.HABITS_SUBTITLE)
             )
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                color = LightSage
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             ) {
                 Column(
                     modifier = Modifier.padding(Spacing.lg),
@@ -240,12 +243,16 @@ private fun HomeContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Ежедневный прогресс",
+                            text = stringResource(Strings.Home.HABITS_PROGRESS),
                             style = MaterialTheme.typography.titleMedium
                         )
 
                         Text(
-                            text = "$completedHabits/${state.habits.size}",
+                            text = stringResource(
+                                Strings.Home.TASKS_PROGRESS,
+                                completedHabits,
+                                state.habits.size
+                            ),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -255,7 +262,7 @@ private fun HomeContent(
 
                     if (state.habits.isEmpty()) {
                         Text(
-                            text = "Пока нет привычек",
+                            text = stringResource(Strings.Home.NO_HABITS),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -273,14 +280,13 @@ private fun HomeContent(
             }
         }
 
-        // 6. Активная цель
-
+        // Активная цель
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Мои цели",
-                subtitle = "Не забывай о том, к чему стремишься"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.GOALS),
+                subtitle = stringResource(Strings.Home.GOALS_SUBTITLE)
             )
 
             state.activeGoal?.let { goal ->
@@ -296,7 +302,10 @@ private fun HomeContent(
                         )
 
                         Text(
-                            text = "${(goal.progress * 100).toInt()}%",
+                            text = stringResource(
+                                Strings.Home.GOAL_PROGRESS,
+                                (goal.progress * 100).toInt()
+                            ),
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
@@ -305,7 +314,10 @@ private fun HomeContent(
                     PlannerProgressBar(goal.progress)
 
                     Text(
-                        text = "Следующий шаг: ${goal.nextStep}",
+                        text = stringResource(
+                            Strings.Home.NEXT_STEP,
+                            goal.nextStep
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -313,21 +325,20 @@ private fun HomeContent(
             } ?: run {
                 PlannerCard {
                     Text(
-                        text = "Активная цель пока не задана",
+                        text = stringResource(Strings.Home.NO_ACTIVE_GOAL),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
-        // 7. Финансы
-
+        // Финансы
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Финансы",
-                subtitle = "Краткий обзор бюджета"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.FINANCES),
+                subtitle = stringResource(Strings.Home.FINANCES_SUBTITLE)
             )
 
             PlannerCard {
@@ -340,15 +351,18 @@ private fun HomeContent(
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
-                            text = "Остаток бюджета",
+                            text = stringResource(Strings.Home.BUDGET_BALANCE),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         Text(
                             text = state.monthlyBudget?.let {
-                                "%.2f €".format(russianLocale, it)
-                            } ?: "Не задан",
+                                stringResource(
+                                    Strings.Home.BUDGET_AMOUNT,
+                                    "%.2f".format(locale, it)
+                                )
+                            } ?: stringResource(Strings.Home.BUDGET_NOT_SET),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
@@ -356,41 +370,41 @@ private fun HomeContent(
                     }
 
                     Text(
-                        text = "€",
+                        text = stringResource(Strings.Home.CURRENCY_EURO),
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
 
                 Text(
-                    text = "Демонстрационные данные",
+                    text = stringResource(Strings.Home.DEMO_DATA),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        // 8. Заметка дня
-
+        // Заметка дня
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Мысль дня",
-                subtitle = "Место для твоих идей и записей"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.THOUGHT_OF_THE_DAY),
+                subtitle = stringResource(Strings.Home.THOUGHT_OF_THE_DAY_SUBTITLE)
             )
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                color = SoftPink
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
             ) {
                 Column(
                     modifier = Modifier.padding(Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
-                        text = "✎  Моя заметка",
+                        text = stringResource(Strings.Home.NOTE_TITLE),
                         style = MaterialTheme.typography.titleMedium
                     )
 
@@ -401,7 +415,9 @@ private fun HomeContent(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         placeholder = {
-                            Text("Запиши свою мысль...")
+                            Text(
+                                stringResource(Strings.Home.NOTE_PLACEHOLDER)
+                            )
                         },
                         minLines = 2,
                         maxLines = 4,
@@ -414,58 +430,130 @@ private fun HomeContent(
             }
         }
 
-        // 9. Быстрое добавление
-
+        // Быстрое добавление
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            SectionHeader(
-                title = "Быстрое добавление",
-                subtitle = "Записывай важное в один клик"
+            PlannerSectionHeader(
+                title = stringResource(Strings.Home.QUICK_ADD),
+                subtitle = stringResource(Strings.Home.QUICK_ADD_SUBTITLE)
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
-                PlannerActionTile(
-                    symbol = "✓",
-                    label = "Задача",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        onEvent(HomeEvent.AddTask)
-                    }
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                ) {
+                    PlannerActionTile(
+                        icon = PlannerIcons.Tasks,
+                        label = stringResource(Strings.Home.QUICK_ADD_TASK),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(HomeEvent.AddTask) }
+                    )
 
-                PlannerActionTile(
-                    symbol = "▦",
-                    label = "Событие",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        onEvent(HomeEvent.AddEvent)
-                    }
-                )
+                    PlannerActionTile(
+                        icon = PlannerIcons.Events,
+                        label = stringResource(Strings.Home.QUICK_ADD_EVENT),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(HomeEvent.AddEvent) }
+                    )
 
-                PlannerActionTile(
-                    symbol = "✎",
-                    label = "Заметка",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        onEvent(HomeEvent.AddNote)
-                    }
-                )
+                    PlannerActionTile(
+                        icon = PlannerIcons.Notes,
+                        label = stringResource(Strings.Home.QUICK_ADD_NOTE),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(HomeEvent.AddNote) }
+                    )
 
-                PlannerActionTile(
-                    symbol = "€",
-                    label = "Расход",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        onEvent(HomeEvent.AddExpense)
-                    }
-                )
+                    PlannerActionTile(
+                        icon = PlannerIcons.Finance,
+                        label = stringResource(Strings.Home.QUICK_ADD_EXPENSE),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onEvent(HomeEvent.AddExpense) }
+                    )
+                }
             }
         }
     }
+
+    if (state.isTaskDialogVisible) {
+        TaskDialog(
+            state = state,
+            onEvent = onEvent
+        )
+    }
+
+    state.taskToDelete?.let { task ->
+        PlannerConfirmDialog(
+            title = stringResource(Strings.Task.DELETE_TITLE),
+            message = stringResource(
+                Strings.Task.DELETE_MESSAGE,
+                task.title
+            ),
+            confirmText = stringResource(Strings.Common.DELETE),
+            dismissText = stringResource(Strings.Task.DELETE_CANCEL),
+            onConfirm = {
+                onEvent(HomeEvent.ConfirmDeleteTask)
+            },
+            onDismiss = {
+                onEvent(HomeEvent.CancelDeleteTask)
+            }
+        )
+    }
+}
+
+@Composable
+fun TaskDialog(
+    state: HomeState,
+    onEvent: (HomeEvent) -> Unit
+) {
+    PlannerDialog(
+        title = stringResource(
+            if (state.editingTaskId == null) {
+                Strings.Task.NEW
+            } else {
+                Strings.Task.EDIT
+            }
+        ),
+        description = stringResource(Strings.Task.DESCRIPTION),
+        onDismiss = {
+            onEvent(HomeEvent.CloseTaskDialog)
+        },
+        confirmEnabled = state.taskTitle.isNotBlank(),
+        onConfirm = {
+            onEvent(HomeEvent.SaveTask)
+        },
+        content = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = state.taskTitle,
+                    onValueChange = {
+                        onEvent(HomeEvent.UpdateTaskTitle(it))
+                    },
+                    label = {
+                        Text(stringResource(Strings.Task.TITLE))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = state.taskDate,
+                    onValueChange = {
+                        onEvent(HomeEvent.UpdateTaskDate(it))
+                    },
+                    label = {
+                        Text(stringResource(Strings.Task.DATE))
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    )
 }
 
 // ---------------------------------------------------------
@@ -475,15 +563,16 @@ private fun HomeContent(
 @Composable
 private fun HeaderSection(
     today: LocalDate,
-    greeting: String
+    greeting: String,
+    locale: Locale
 ) {
     val date = today.format(
         DateTimeFormatter.ofPattern(
             "EEEE, d MMMM",
-            russianLocale
+            locale
         )
     ).replaceFirstChar {
-        it.titlecase(russianLocale)
+        it.titlecase(locale)
     }
 
     Row(
@@ -495,7 +584,7 @@ private fun HeaderSection(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             Text(
-                text = date.uppercase(russianLocale),
+                text = date.uppercase(locale),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -507,7 +596,7 @@ private fun HeaderSection(
             )
 
             Text(
-                text = "Давай сделаем этот день продуктивным",
+                text = stringResource(Strings.Home.SUBTITLE),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -515,7 +604,7 @@ private fun HeaderSection(
 
         Surface(
             shape = CircleShape,
-            color = LightSage,
+            color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.size(52.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -534,16 +623,21 @@ private fun HeaderSection(
 // ---------------------------------------------------------
 
 @Composable
-private fun WeeklyCalendar(today: LocalDate) {
+private fun WeeklyCalendar(
+    today: LocalDate,
+    locale: Locale
+) {
     val monday = today.with(DayOfWeek.MONDAY)
 
     Column(
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        SectionHeader(
-            title = "Эта неделя",
-            subtitle = "${today.month.getDisplayName(DateTextStyle.FULL, russianLocale)
-                .replaceFirstChar { it.titlecase(russianLocale) }} ${today.year}"
+        PlannerSectionHeader(
+            title = stringResource(Strings.Home.THIS_WEEK),
+            subtitle = "${
+                today.month.getDisplayName(DateTextStyle.FULL, locale)
+                    .replaceFirstChar { it.titlecase(locale) }
+            } ${today.year}"
         )
 
         Row(
@@ -578,9 +672,9 @@ private fun WeeklyCalendar(today: LocalDate) {
                     ) {
                         Text(
                             text = date.dayOfWeek
-                                .getDisplayName(DateTextStyle.SHORT, russianLocale)
+                                .getDisplayName(DateTextStyle.SHORT, locale)
                                 .take(2)
-                                .uppercase(russianLocale),
+                                .uppercase(locale),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isToday) {
                                 MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
@@ -616,53 +710,6 @@ private fun WeeklyCalendar(today: LocalDate) {
                 }
             }
         }
-    }
-}
-
-// ---------------------------------------------------------
-// TASK ITEM
-// ---------------------------------------------------------
-
-@Composable
-private fun TaskItem(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = CheckboxDefaults.colors(
-                checkedColor = MaterialTheme.colorScheme.primary,
-                uncheckedColor = MaterialTheme.colorScheme.secondary
-            )
-        )
-
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (checked) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-            fontWeight = if (checked) {
-                FontWeight.Normal
-            } else {
-                FontWeight.Medium
-            }
-        )
-
-        Text(
-            text = if (checked) "Готово" else "",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary
-        )
     }
 }
 
@@ -705,60 +752,13 @@ private fun HabitItem(
 }
 
 // ---------------------------------------------------------
-// SCHEDULE ITEM
-// ---------------------------------------------------------
-
-@Composable
-private fun ScheduleItem(
-    time: String,
-    title: String,
-    subtitle: String,
-    accent: Color
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = time,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Box(
-            modifier = Modifier
-                .width(4.dp)
-                .height(42.dp)
-                .clip(CircleShape)
-                .background(accent)
-        )
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-// ---------------------------------------------------------
 // PREVIEW
 // ---------------------------------------------------------
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun HomeScreenPreview() {
-    PersonallifeplannerTheme {
+    PersonalLifePlannerTheme {
         HomeContent(
             state = HomeState(
                 tasks = listOf(
@@ -793,7 +793,8 @@ private fun HomeScreenPreview() {
                 monthlyBudget = 850.0,
                 dailyNote = "Каждый большой результат начинается с маленького шага."
             ),
-            onEvent = {}
+            onEvent = {},
+            locale = Locale.ENGLISH
         )
     }
 }

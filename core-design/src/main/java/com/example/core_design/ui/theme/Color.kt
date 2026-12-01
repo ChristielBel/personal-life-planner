@@ -28,3 +28,10 @@ val DarkSurface = Color(0xFF242B24)
 val DarkPrimary = Color(0xFFA8BEA2)
 val DarkTextPrimary = Color(0xFFE8EDE5)
 val DarkTextSecondary = Color(0xFFA0AA9D)
+
+// Dark theme containers
+val DarkSurfaceVariant = Color(0xFF303A30)
+val DarkPrimaryContainer = Color(0xFF344536)
+val DarkSecondaryContainer = Color(0xFF303A30)
+val DarkTertiaryContainer = Color(0xFF493D30)
+val DarkOutlineVariant = Color(0xFF414B40)
