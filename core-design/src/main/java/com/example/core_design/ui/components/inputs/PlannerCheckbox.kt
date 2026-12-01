@@ -3,7 +3,6 @@ package com.example.core_design.ui.components.inputs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -41,18 +40,18 @@ import com.example.core_design.ui.theme.Spacing
  * @param description необязательное пояснение.
  * @param enabled определяет, доступен ли флажок для изменения.
  */
+
 @Composable
 fun PlannerCheckbox(
+    modifier: Modifier = Modifier,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     label: String? = null,
-    modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = true
 ) {
     Row(
         modifier = modifier
-            .fillMaxWidth()
             .padding(vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -63,23 +62,26 @@ fun PlannerCheckbox(
             enabled = enabled
         )
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
-        ) {
-            label?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+        if (label != null || description != null) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
+            ) {
+                label?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
 
-            if (description != null) {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                description?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

@@ -22,7 +22,32 @@ private val LightColorScheme = lightColorScheme(
     surface = SurfaceWhite,
     onSurface = TextPrimary,
 
-    outline = BorderColor
+    surfaceVariant = LightSage,
+    onSurfaceVariant = TextSecondary,
+
+    primaryContainer = LightSage,
+    onPrimaryContainer = TextPrimary,
+
+    secondaryContainer = LightSage,
+    onSecondaryContainer = TextPrimary,
+
+    tertiaryContainer = SoftOrange,
+    onTertiaryContainer = TextPrimary,
+
+    outline = BorderColor,
+    outlineVariant = BorderColor,
+
+    surfaceBright = SurfaceWhite,
+    surfaceDim = LightSage,
+    surfaceContainerLowest = SurfaceWhite,
+    surfaceContainerLow = SurfaceWhite,
+    surfaceContainer = AppBackground,
+    surfaceContainerHigh = SurfaceWhite,
+    surfaceContainerHighest = LightSage,
+
+    inverseSurface = TextPrimary,
+    inverseOnSurface = SurfaceWhite,
+    inversePrimary = DarkPrimary
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -41,11 +66,36 @@ private val DarkColorScheme = darkColorScheme(
     surface = DarkSurface,
     onSurface = DarkTextPrimary,
 
-    outline = DarkTextSecondary
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkTextSecondary,
+
+    primaryContainer = DarkPrimaryContainer,
+    onPrimaryContainer = DarkTextPrimary,
+
+    secondaryContainer = DarkSecondaryContainer,
+    onSecondaryContainer = DarkTextPrimary,
+
+    tertiaryContainer = DarkTertiaryContainer,
+    onTertiaryContainer = DarkTextPrimary,
+
+    outline = DarkTextSecondary,
+    outlineVariant = DarkOutlineVariant,
+
+    surfaceBright = DarkSurfaceVariant,
+    surfaceDim = DarkBackground,
+    surfaceContainerLowest = DarkBackground,
+    surfaceContainerLow = DarkSurface,
+    surfaceContainer = DarkSurface,
+    surfaceContainerHigh = DarkSurface,
+    surfaceContainerHighest = DarkSurfaceVariant,
+
+    inverseSurface = DarkTextPrimary,
+    inverseOnSurface = DarkBackground,
+    inversePrimary = ForestGreen
 )
 
 @Composable
-fun PersonallifeplannerTheme(
+fun PersonalLifePlannerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {

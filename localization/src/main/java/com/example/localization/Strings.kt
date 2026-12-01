@@ -221,6 +221,12 @@ object Strings {
         val TIME_PLACEHOLDER_START = R.string.calendar_time_placeholder_start
         @StringRes
         val TIME_PLACEHOLDER_END = R.string.calendar_time_placeholder_end
+
+        @StringRes val DELETE_EVENT_TITLE = R.string.calendar_delete_event_title
+        @StringRes val DELETE_EVENT_DESC = R.string.calendar_delete_event_desc
+        @StringRes val DELETE_EVENT_BUTTON = R.string.calendar_delete_event_button
+
+        @StringRes val TIME_RANGE_COMPACT = R.string.calendar_time_range_compact
     }
 }
 

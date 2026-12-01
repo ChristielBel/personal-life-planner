@@ -112,4 +112,10 @@
 
     <string name="calendar_time_placeholder_start">09:00</string>
     <string name="calendar_time_placeholder_end">10:00</string>
+
+    <string name="calendar_delete_event_title">Удалить событие?</string>
+    <string name="calendar_delete_event_desc">Это действие нельзя отменить.</string>
+    <string name="calendar_delete_event_button">Удалить событие</string>
+
+    <string name="calendar_time_range_compact">%1$s–%2$s</string>
 </resources>

@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -40,7 +42,13 @@ android {
 }
 
 dependencies {
-    implementation(project(":core-design"))
+    implementation(libs.hilt.android)
+    implementation(projects.coreDesign)
+    implementation(projects.coreDomain)
+    implementation(projects.localization)
+    ksp(libs.hilt.compiler)
+
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
@@ -51,6 +59,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.material.icons.extended)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
