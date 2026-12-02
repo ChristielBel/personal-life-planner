@@ -12,7 +12,7 @@ import com.example.core_data.local.entity.TaskEntity
         TaskEntity::class,
         CalendarEventEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class PlannerDatabase : RoomDatabase() {
