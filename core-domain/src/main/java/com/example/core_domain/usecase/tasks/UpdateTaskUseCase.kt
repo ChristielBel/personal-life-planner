@@ -1,4 +1,4 @@
-package com.example.core_domain.usecase
+package com.example.core_domain.usecase.tasks
 
 import com.example.core_domain.model.Task
 import com.example.core_domain.repository.TaskRepository
@@ -8,6 +8,11 @@ class UpdateTaskUseCase @Inject constructor(
     private val repository: TaskRepository
 ) {
     suspend operator fun invoke(task: Task) {
-        repository.updateTask(task)
+        validateTaskId(task.id)
+        validateTask(task)
+
+        repository.updateTask(
+            task.copy(title = task.title.trim())
+        )
     }
 }
