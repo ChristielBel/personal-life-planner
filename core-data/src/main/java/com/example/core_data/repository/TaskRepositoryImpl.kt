@@ -8,6 +8,7 @@ import com.example.core_domain.model.Task
 import com.example.core_domain.repository.TaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import javax.inject.Inject
 
 class TaskRepositoryImpl @Inject constructor(
@@ -21,11 +22,22 @@ class TaskRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addTask(task: Task) {
-        taskDao.insertTask(task.toEntity())
+        val now = Instant.now()
+
+        val newTask = task.copy(
+            createdAt = now,
+            updatedAt = now
+        )
+
+        taskDao.insertTask(newTask.toEntity())
     }
 
     override suspend fun updateTask(task: Task) {
-        taskDao.updateTask(task.toEntity())
+        val updatedTask = task.copy(
+            updatedAt = Instant.now()
+        )
+
+        taskDao.updateTask(updatedTask.toEntity())
     }
 
     override suspend fun deleteTask(taskId: Long) {
@@ -38,27 +50,39 @@ class TaskRepositoryImpl @Inject constructor(
 
     override suspend fun seedInitialTasksIfEmpty(date: String) {
         if (taskDao.isEmpty()) {
+            val now = Instant.now().toString()
+
             taskDao.insertTasks(
                 listOf(
                     TaskEntity(
                         title = "Составить план на неделю",
-                        date = date
+                        date = date,
+                        createdAt = now,
+                        updatedAt = now
                     ),
                     TaskEntity(
                         title = "Прочитать 20 страниц книги",
-                        date = date
+                        date = date,
+                        createdAt = now,
+                        updatedAt = now
                     ),
                     TaskEntity(
                         title = "Сделать утреннюю зарядку",
-                        date = date
+                        date = date,
+                        createdAt = now,
+                        updatedAt = now
                     ),
                     TaskEntity(
                         title = "Изучить английский язык",
-                        date = date
+                        date = date,
+                        createdAt = now,
+                        updatedAt = now
                     ),
                     TaskEntity(
                         title = "Разобрать рабочую почту",
-                        date = date
+                        date = date,
+                        createdAt = now,
+                        updatedAt = now
                     )
                 )
             )
